@@ -15,6 +15,7 @@ import com.apkupdater.data.ui.IzzySource
 import com.apkupdater.data.ui.PlaySource
 import com.apkupdater.data.ui.RuStoreSource
 import com.apkupdater.data.ui.TencentSource
+import com.apkupdater.data.ui.LenovoSource
 import com.apkupdater.data.ui.VivoSource
 import com.apkupdater.prefs.Prefs
 import com.apkupdater.util.combine
@@ -36,6 +37,7 @@ class SearchRepository(
     private val appGalleryRepository: AppGalleryRepository,
     private val tencentRepository: TencentRepository,
     private val vivoRepository: VivoRepository,
+    private val lenovoRepository: LenovoRepository,
     private val prefs: Prefs
 ) {
 
@@ -76,6 +78,7 @@ class SearchRepository(
             if (all || prefs.useAppGallery.get()) sources.add(AppGallerySource.name to appGalleryRepository.search(text))
             if (all || prefs.useTencent.get()) sources.add(TencentSource.name to tencentRepository.search(text))
             if (all || prefs.useVivo.get()) sources.add(VivoSource.name to vivoRepository.search(text))
+            if (all || prefs.useLenovo.get()) sources.add(LenovoSource.name to lenovoRepository.search(text))
         }
 
         if (sources.isNotEmpty()) {

@@ -152,6 +152,8 @@ class SettingsViewModel(
 	fun getUseTencent() = prefs.useTencent.get()
 	fun setUseVivo(b: Boolean) = prefs.useVivo.put(b)
 	fun getUseVivo() = prefs.useVivo.get()
+	fun setUseLenovo(b: Boolean) = prefs.useLenovo.put(b)
+	fun getUseLenovo() = prefs.useLenovo.get()
 	fun setUseRuStore(b: Boolean) = prefs.useRuStore.put(b)
 
 	fun getRuStoreDevicePool() = prefs.ruStoreDevicePool.get()
@@ -346,7 +348,7 @@ class SettingsViewModel(
 	private val sourcePrefs get() = listOf(
 		prefs.useGitHub, prefs.useGitLab, prefs.useApkMirror, prefs.useFdroid, prefs.useIzzy,
 		prefs.useAptoide, prefs.useApkPure, prefs.usePlay, prefs.useRuStore, prefs.useAppGallery,
-		prefs.useTencent, prefs.useVivo
+		prefs.useTencent, prefs.useVivo, prefs.useLenovo
 	)
 
 	fun getEnabledSourceCount() = sourcePrefs.count { it.get() }
@@ -544,6 +546,7 @@ class SettingsViewModel(
 			addProperty("useAppGallery", prefs.useAppGallery.get())
 			addProperty("useTencent", prefs.useTencent.get())
 			addProperty("useVivo", prefs.useVivo.get())
+			addProperty("useLenovo", prefs.useLenovo.get())
 			addProperty("checkOnLaunch", prefs.checkOnLaunch.get())
 			addProperty("enableAlarm", prefs.enableAlarm.get())
 			addProperty("alarmHour", prefs.alarmHour.get())
@@ -603,6 +606,7 @@ class SettingsViewModel(
 		obj.get("useAppGallery")?.asBoolean?.let { prefs.useAppGallery.put(it) }
 		obj.get("useTencent")?.asBoolean?.let { prefs.useTencent.put(it) }
 		obj.get("useVivo")?.asBoolean?.let { prefs.useVivo.put(it) }
+		obj.get("useLenovo")?.asBoolean?.let { prefs.useLenovo.put(it) }
 		obj.get("checkOnLaunch")?.asBoolean?.let { prefs.checkOnLaunch.put(it) }
 		obj.get("enableAlarm")?.asBoolean?.let { prefs.enableAlarm.put(it) }
 		obj.get("alarmHour")?.asInt?.let { prefs.alarmHour.put(it) }

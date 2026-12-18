@@ -17,11 +17,26 @@ import java.util.zip.ZipInputStream
 
 
 class Downloader(
-    private val client: OkHttpClient,
-    private val apkPureClient: OkHttpClient,
-    private val auroraClient: OkHttpClient,
+    clientIn: OkHttpClient,
+    apkPureClientIn: OkHttpClient,
+    auroraClientIn: OkHttpClient,
     private val dir: File
 ) {
+
+    // Redirects are followed by hand (see executeFollowingRedirects), so the clients
+    // themselves must not follow them: OkHttp's own follow-up would chase a redirect
+    // down to a cleartext http URL and Android's network security policy would kill
+    // the download there. That is exactly what the CN stores do — Tencent hands out
+    // an http download_url outright, vivo's https entry point 302s to an http CDN,
+    // and AppGallery/Xiaomi links are not scheme-normalised either — while Lenovo,
+    // https end to end, was the only one of the five that could install (measured
+    // 2026-12-18; the same Tencent/vivo CDN URLs serve the identical APK over https).
+    private val client = clientIn.noRedirects()
+    private val apkPureClient = apkPureClientIn.noRedirects()
+    private val auroraClient = auroraClientIn.noRedirects()
+
+    private fun OkHttpClient.noRedirects() =
+        newBuilder().followRedirects(false).followSslRedirects(false).build()
 
     companion object {
         /**
@@ -45,6 +60,9 @@ class Downloader(
         private const val BUFFER_SIZE = 64 * 1024
         /** Server-side hiccups worth another attempt; a 404 or 403 will never fix itself. */
         private val RETRYABLE_CODES = setOf(408, 429, 500, 502, 503, 504)
+        /** Redirect statuses followed by hand in [executeFollowingRedirects]. */
+        private val REDIRECT_CODES = setOf(301, 302, 303, 307, 308)
+        private const val MAX_REDIRECTS = 10
 
         /**
          * A download slower than [SLOW_BYTES_PER_SECOND] over [SLOW_WINDOW_MS] moves to another
@@ -300,16 +318,14 @@ class Downloader(
         headers: Map<String, String> = emptyMap()
     ): Boolean {
         val have = if (file.exists()) file.length() else 0L
-        val request = Request.Builder().url(url)
-            .apply {
-                headers.forEach { (name, value) -> header(name, value) }
-                if (have > 0) header("Range", "bytes=$have-")
-            }
-            .build()
-        val call = clientFor(url).newCall(request)
-        registerCall(id, call)
-        try {
-            call.execute().use { response ->
+        return executeFollowingRedirects(url, id) { current ->
+                Request.Builder().url(current)
+                    .apply {
+                        headers.forEach { (name, value) -> header(name, value) }
+                        if (have > 0) header("Range", "bytes=$have-")
+                    }
+                .build()
+        }.first.use { response ->
                 // Our partial is stale or already past the end of the file — start over.
                 if (response.code == 416) {
                     file.delete()
@@ -386,11 +402,67 @@ class Downloader(
                     return false
                 }
                 if (written >= total) onProgress?.invoke(written, total)
-                return written >= total
-            }
-        } finally {
-            unregisterCall(id, call)
+            return written >= total
         }
+    }
+
+    /**
+     * Executes a GET for [url], following redirects by hand and upgrading every
+     * cleartext http hop — the first URL and each redirect target — to https.
+     * The CN store CDNs serve the same file over https (measured 2026-12-18:
+     * Tencent imtt2.dd.qq.com and vivo's apkwificdn both answer 206 with a PK
+     * header), so the upgrade needs no cleartext exception in the network
+     * security config, and a host that truly has no https fails honestly
+     * instead of downloading an APK over a connection anyone can rewrite.
+     *
+     * [buildRequest] is called per hop so Range and source headers ride along;
+     * Authorization is dropped when a hop changes host, as OkHttp's own
+     * follow-up would. Returns the final response and its Call, still
+     * registered under [id] so cancel reaches it while the body is read.
+     */
+    private fun executeFollowingRedirects(
+        url: String,
+        id: Int?,
+        buildRequest: (String) -> Request
+    ): Pair<Response, Call> {
+        var current = upgradeToHttps(url)
+        val firstHost = current.toHttpUrlOrNull()?.host
+        var hops = 0
+        while (true) {
+            var request = buildRequest(current)
+            if (request.url.host != firstHost && request.header("Authorization") != null) {
+                request = request.newBuilder().removeHeader("Authorization").build()
+            }
+            val call = clientFor(current).newCall(request)
+            registerCall(id, call)
+            val response = try {
+                call.execute()
+            } catch (t: Throwable) {
+                unregisterCall(id, call)
+                throw t
+            }
+            val location = response.header("Location")
+            if (response.code !in REDIRECT_CODES || location.isNullOrBlank()) {
+                return response to call
+            }
+            response.close()
+            unregisterCall(id, call)
+            if (++hops > MAX_REDIRECTS) throw IOException("Download failed: too many redirects")
+            val resolved = current.toHttpUrlOrNull()?.resolve(location)
+                ?: throw IOException("Download failed: unusable redirect")
+            current = upgradeToHttps(resolved.toString())
+        }
+    }
+
+    /** http -> https for a download link; anything else is returned untouched. */
+    private fun upgradeToHttps(url: String): String {
+        val parsed = url.toHttpUrlOrNull() ?: return url
+        if (parsed.scheme != "http") return url
+        val upgraded = parsed.newBuilder().scheme("https")
+            .apply { if (parsed.port == 80) port(443) }
+            .build()
+        Log.i("Downloader", "Upgraded cleartext download link to https: ${parsed.host}")
+        return upgraded.toString()
     }
 
     /**
@@ -513,14 +585,7 @@ class Downloader(
     data class StreamWithSize(val stream: InputStream, val size: Long)
 
     fun downloadStreamWithSize(url: String, id: Int? = null): StreamWithSize? = runCatching {
-        val call = clientFor(url).newCall(downloadRequest(url))
-        registerCall(id, call)
-        val response = try {
-            call.execute()
-        } catch (t: Throwable) {
-            unregisterCall(id, call)
-            throw t
-        }
+        val (response, call) = executeFollowingRedirects(url, id) { downloadRequest(it) }
         // NB: Call is unregistered when the body stream is fully consumed downstream;
         // we don't unregister here because the stream is still being read.
         if (response.isSuccessful) {
@@ -541,14 +606,7 @@ class Downloader(
     }
 
     fun downloadStream(url: String, id: Int? = null): InputStream? = runCatching {
-        val call = clientFor(url).newCall(downloadRequest(url))
-        registerCall(id, call)
-        val response = try {
-            call.execute()
-        } catch (t: Throwable) {
-            unregisterCall(id, call)
-            throw t
-        }
+        val (response, call) = executeFollowingRedirects(url, id) { downloadRequest(it) }
         if (response.isSuccessful) {
             response.body.let {
                 return it.byteStream()

@@ -12,6 +12,8 @@ import com.apkupdater.data.ui.GitLabSource
 import com.apkupdater.data.ui.IzzySource
 import com.apkupdater.data.ui.PlaySource
 import com.apkupdater.data.ui.RuStoreSource
+import com.apkupdater.data.ui.TencentSource
+import com.apkupdater.data.ui.VivoSource
 import com.apkupdater.data.ui.Source
 import com.apkupdater.prefs.Prefs
 import com.apkupdater.util.AppJournal
@@ -40,6 +42,8 @@ class UpdatesRepository(
     private val playRepository: PlayRepository,
     private val ruStoreRepository: RuStoreRepository,
     private val appGalleryRepository: AppGalleryRepository,
+    private val tencentRepository: TencentRepository,
+    private val vivoRepository: VivoRepository,
     private val prefs: Prefs,
     private val watchList: WatchList
 ) {
@@ -47,7 +51,8 @@ class UpdatesRepository(
     /** Every source, in the order a check has always started them. */
     private val allSources = listOf(
         ApkMirrorSource, GitHubSource, FdroidSource, IzzySource, AptoideSource,
-        ApkPureSource, GitLabSource, PlaySource, RuStoreSource, AppGallerySource
+        ApkPureSource, GitLabSource, PlaySource, RuStoreSource, AppGallerySource,
+        TencentSource, VivoSource
     )
 
     private fun isEnabled(source: Source) = when (source) {
@@ -61,6 +66,8 @@ class UpdatesRepository(
         PlaySource -> prefs.usePlay.get()
         RuStoreSource -> prefs.useRuStore.get()
         AppGallerySource -> prefs.useAppGallery.get()
+        TencentSource -> prefs.useTencent.get()
+        VivoSource -> prefs.useVivo.get()
         else -> false
     }
 
@@ -106,6 +113,8 @@ class UpdatesRepository(
                 if (include(PlaySource)) { sourceNames.add("Play"); sourceObjs.add(PlaySource); sourceFlows.add(playRepository.updates(filtered)) }
                 if (include(RuStoreSource)) { sourceNames.add("RuStore"); sourceObjs.add(RuStoreSource); sourceFlows.add(ruStoreRepository.updates(filtered)) }
                 if (include(AppGallerySource)) { sourceNames.add("AppGallery"); sourceObjs.add(AppGallerySource); sourceFlows.add(appGalleryRepository.updates(filtered)) }
+                if (include(TencentSource)) { sourceNames.add("Tencent"); sourceObjs.add(TencentSource); sourceFlows.add(tencentRepository.updates(filtered)) }
+                if (include(VivoSource)) { sourceNames.add("vivo"); sourceObjs.add(VivoSource); sourceFlows.add(vivoRepository.updates(filtered)) }
 
                 val totalSources = sourceFlows.size
                 if (totalSources > 0) {

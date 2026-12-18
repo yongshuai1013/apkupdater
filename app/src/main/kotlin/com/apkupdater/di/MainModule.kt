@@ -17,6 +17,8 @@ import com.apkupdater.repository.PlayRepository
 import com.apkupdater.repository.AppGalleryRepository
 import com.apkupdater.repository.RuStoreRepository
 import com.apkupdater.repository.SearchRepository
+import com.apkupdater.repository.TencentRepository
+import com.apkupdater.repository.VivoRepository
 import com.apkupdater.repository.UpdatesRepository
 import com.apkupdater.service.ApkMirrorService
 import com.apkupdater.service.AppGalleryService
@@ -25,6 +27,7 @@ import com.apkupdater.service.AptoideService
 import com.apkupdater.service.FdroidService
 import com.apkupdater.service.GitHubService
 import com.apkupdater.service.GitLabService
+import com.apkupdater.service.CnStoreService
 import com.apkupdater.service.RuStoreService
 import com.apkupdater.util.ApkMirrorDownload
 import com.apkupdater.util.ApkMirrorWebViewResolver
@@ -312,15 +315,37 @@ val mainModule = module {
 
 	single { AppGalleryRepository(get(), get(), get(), get()) }
 
+	single {
+		// The Chinese stores answer a browser-shaped request; sj.qq.com's page and vivo's H5
+		// APIs were both measured with one. No account, no signing.
+		val cnClient = get<OkHttpClient>().newBuilder()
+			.addUserAgentInterceptor(
+				"Mozilla/5.0 (Linux; Android 12) AppleWebKit/537.36 " +
+					"(KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36"
+			)
+			.build()
+		Retrofit.Builder()
+			.client(cnClient)
+			// Every call passes its own @Url; Retrofit insists on a base anyway.
+			.baseUrl("https://sj.qq.com/")
+			.addConverterFactory(GsonConverterFactory.create(get()))
+			.build()
+			.create(CnStoreService::class.java)
+	}
+
+	single { TencentRepository(get(), get()) }
+
+	single { VivoRepository(get(), get()) }
+
 	single(named("main")) { FdroidRepository(get(), "https://f-droid.org/repo/", FdroidSource, get()) }
 
 	single(named("izzy")) { FdroidRepository(get(), "https://apt.izzysoft.de/fdroid/repo/", IzzySource, get()) }
 
 	single { WatchList(androidContext(), get()) }
 
-	single { UpdatesRepository(get(), get(), get(), get(named("main")), get(named("izzy")), get(), get(), get(), get(), get(), get(), get(), get()) }
+	single { UpdatesRepository(get(), get(), get(), get(named("main")), get(named("izzy")), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
 
-	single { SearchRepository(get(), get(named("main")), get(named("izzy")), get(), get(), get(), get(), get(), get(), get(), get()) }
+	single { SearchRepository(get(), get(named("main")), get(named("izzy")), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
 
 	single { KryptoBuilder.nocrypt(get(), androidContext().getString(R.string.app_name)) }
 

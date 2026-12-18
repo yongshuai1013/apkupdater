@@ -14,6 +14,8 @@ import com.apkupdater.data.ui.GitLabSource
 import com.apkupdater.data.ui.IzzySource
 import com.apkupdater.data.ui.PlaySource
 import com.apkupdater.data.ui.RuStoreSource
+import com.apkupdater.data.ui.TencentSource
+import com.apkupdater.data.ui.VivoSource
 import com.apkupdater.prefs.Prefs
 import com.apkupdater.util.combine
 import kotlinx.coroutines.flow.Flow
@@ -32,6 +34,8 @@ class SearchRepository(
     private val playRepository: PlayRepository,
     private val ruStoreRepository: RuStoreRepository,
     private val appGalleryRepository: AppGalleryRepository,
+    private val tencentRepository: TencentRepository,
+    private val vivoRepository: VivoRepository,
     private val prefs: Prefs
 ) {
 
@@ -70,6 +74,8 @@ class SearchRepository(
             if (all || prefs.usePlay.get()) sources.add(PlaySource.name to playRepository.search(text))
             if (all || prefs.useRuStore.get()) sources.add(RuStoreSource.name to ruStoreRepository.search(text))
             if (all || prefs.useAppGallery.get()) sources.add(AppGallerySource.name to appGalleryRepository.search(text))
+            if (all || prefs.useTencent.get()) sources.add(TencentSource.name to tencentRepository.search(text))
+            if (all || prefs.useVivo.get()) sources.add(VivoSource.name to vivoRepository.search(text))
         }
 
         if (sources.isNotEmpty()) {

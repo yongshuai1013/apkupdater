@@ -87,6 +87,9 @@ class Prefs(
 	// Off by default, like every source that is not on for everyone: it carries Russian
 	// banking and state apps that left Play, and nothing at all for most other people.
 	val useAppGallery = boolean("useAppGallery", defValue = false, backed = true)
+	// Chinese stores, off by default like AppGallery: a page or a search per installed app.
+	val useTencent = boolean("useTencent", defValue = false, backed = true)
+	val useVivo = boolean("useVivo", defValue = false, backed = true)
 	// Off by default since build 156. A launch used to start a full check of every source even
 	// when the app was opened for Search or the Apps tab — spending the GitHub hourly quota and
 	// Play's patience on nothing. The Updates tab now opens on a big Check button instead, and

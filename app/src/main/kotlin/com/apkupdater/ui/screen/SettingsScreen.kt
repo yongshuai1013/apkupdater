@@ -444,6 +444,22 @@ fun SourcesSettings(viewModel: SettingsViewModel) = LazyColumn(contentPadding = 
 					R.drawable.ic_appgallery
 				)
 			}
+			row("tencent") {
+				SwitchSetting(
+					{ viewModel.getUseTencent() },
+					{ viewModel.setUseTencent(it) },
+					stringResource(R.string.source_tencent),
+					R.drawable.ic_tencent
+				)
+			}
+			row("vivo") {
+				SwitchSetting(
+					{ viewModel.getUseVivo() },
+					{ viewModel.setUseVivo(it) },
+					stringResource(R.string.source_vivo),
+					R.drawable.ic_vivo
+				)
+			}
 		}
 	}
 }

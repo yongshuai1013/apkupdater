@@ -148,6 +148,10 @@ class SettingsViewModel(
 	fun getUseRuStore() = prefs.useRuStore.get()
 	fun setUseAppGallery(b: Boolean) = prefs.useAppGallery.put(b)
 	fun getUseAppGallery() = prefs.useAppGallery.get()
+	fun setUseTencent(b: Boolean) = prefs.useTencent.put(b)
+	fun getUseTencent() = prefs.useTencent.get()
+	fun setUseVivo(b: Boolean) = prefs.useVivo.put(b)
+	fun getUseVivo() = prefs.useVivo.get()
 	fun setUseRuStore(b: Boolean) = prefs.useRuStore.put(b)
 
 	fun getRuStoreDevicePool() = prefs.ruStoreDevicePool.get()
@@ -341,7 +345,8 @@ class SettingsViewModel(
 	// old total — AppGallery was missing in 160 and the page still said "9 of 9".
 	private val sourcePrefs get() = listOf(
 		prefs.useGitHub, prefs.useGitLab, prefs.useApkMirror, prefs.useFdroid, prefs.useIzzy,
-		prefs.useAptoide, prefs.useApkPure, prefs.usePlay, prefs.useRuStore, prefs.useAppGallery
+		prefs.useAptoide, prefs.useApkPure, prefs.usePlay, prefs.useRuStore, prefs.useAppGallery,
+		prefs.useTencent, prefs.useVivo
 	)
 
 	fun getEnabledSourceCount() = sourcePrefs.count { it.get() }
@@ -537,6 +542,8 @@ class SettingsViewModel(
 			addProperty("usePlay", prefs.usePlay.get())
 			addProperty("useRuStore", prefs.useRuStore.get())
 			addProperty("useAppGallery", prefs.useAppGallery.get())
+			addProperty("useTencent", prefs.useTencent.get())
+			addProperty("useVivo", prefs.useVivo.get())
 			addProperty("checkOnLaunch", prefs.checkOnLaunch.get())
 			addProperty("enableAlarm", prefs.enableAlarm.get())
 			addProperty("alarmHour", prefs.alarmHour.get())
@@ -594,6 +601,8 @@ class SettingsViewModel(
 		obj.get("usePlay")?.asBoolean?.let { prefs.usePlay.put(it) }
 		obj.get("useRuStore")?.asBoolean?.let { prefs.useRuStore.put(it) }
 		obj.get("useAppGallery")?.asBoolean?.let { prefs.useAppGallery.put(it) }
+		obj.get("useTencent")?.asBoolean?.let { prefs.useTencent.put(it) }
+		obj.get("useVivo")?.asBoolean?.let { prefs.useVivo.put(it) }
 		obj.get("checkOnLaunch")?.asBoolean?.let { prefs.checkOnLaunch.put(it) }
 		obj.get("enableAlarm")?.asBoolean?.let { prefs.enableAlarm.put(it) }
 		obj.get("alarmHour")?.asInt?.let { prefs.alarmHour.put(it) }

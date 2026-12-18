@@ -104,6 +104,7 @@ import com.apkupdater.ui.component.BadgeText
 import com.apkupdater.ui.theme.AppTheme
 import com.apkupdater.prefs.Prefs
 import com.apkupdater.util.ApkMirrorWebViewResolver
+import com.apkupdater.util.XiaomiWebViewResolver
 import com.apkupdater.util.Badger
 import com.apkupdater.util.InstallLog
 import com.apkupdater.util.SnackBar
@@ -174,6 +175,7 @@ fun MainScreen(mainViewModel: MainViewModel = koinViewModel()) {
 
 	// APKMirror Cloudflare challenge session (shown only when interactive Turnstile is required)
 	val apkMirrorSession = koinInject<ApkMirrorWebViewResolver>().session.collectAsStateWithLifecycle().value
+	val xiaomiSession = koinInject<XiaomiWebViewResolver>().session.collectAsStateWithLifecycle().value
 
 	AppTheme(themeConfig) {
 		Box(modifier = Modifier.fillMaxSize()) {
@@ -193,6 +195,9 @@ fun MainScreen(mainViewModel: MainViewModel = koinViewModel()) {
 			}
 			if (apkMirrorSession != null) {
 				ApkMirrorChallengeDialog(apkMirrorSession)
+			}
+			if (xiaomiSession != null) {
+				XiaomiPageDialog(xiaomiSession)
 			}
 		}
 	}
@@ -257,6 +262,89 @@ fun ApkMirrorChallengeDialog(session: ApkMirrorWebViewResolver.ChallengeSession)
 					modifier = Modifier
 						.fillMaxWidth()
 						.height(380.dp),
+					factory = { ctx ->
+						session.createWebView(ctx)
+					},
+					onRelease = { view ->
+						session.releaseWebView(view)
+					}
+				)
+				Spacer(Modifier.height(12.dp))
+				Row(
+					modifier = Modifier.fillMaxWidth(),
+					horizontalArrangement = Arrangement.SpaceBetween,
+					verticalAlignment = Alignment.CenterVertically
+				) {
+					TextButton(
+						onClick = {
+							runCatching { uriHandler.openUri(session.pageUrl) }
+							session.cancel(openInBrowser = true)
+						}
+					) {
+						Text(stringResource(R.string.apkmirror_open_browser))
+					}
+					TextButton(onClick = { session.cancel(openInBrowser = false) }) {
+						Text(stringResource(R.string.cancel_cd))
+					}
+				}
+			}
+		}
+	}
+}
+
+@Composable
+fun XiaomiPageDialog(session: XiaomiWebViewResolver.Session) {
+	val uriHandler = LocalUriHandler.current
+	val backdropInteraction = remember { MutableInteractionSource() }
+	val cardInteraction = remember { MutableInteractionSource() }
+
+	BackHandler {
+		session.cancel(openInBrowser = false)
+	}
+
+	// Same in-window rendering as the APKMirror dialog: the WebView keeps the real
+	// activity context and window focus, which Xiaomi's verification page expects.
+	Box(
+		modifier = Modifier
+			.fillMaxSize()
+			.background(Color.Black.copy(alpha = 0.62f))
+			.clickable(
+				interactionSource = backdropInteraction,
+				indication = null,
+				onClick = { session.cancel(openInBrowser = false) }
+			),
+		contentAlignment = Alignment.Center
+	) {
+		Surface(
+			shape = RoundedCornerShape(24.dp),
+			color = MaterialTheme.colorScheme.surfaceContainerHigh,
+			tonalElevation = 6.dp,
+			modifier = Modifier
+				.fillMaxWidth(0.94f)
+				.padding(vertical = 16.dp)
+				.clickable(
+					interactionSource = cardInteraction,
+					indication = null,
+					onClick = {}
+				)
+		) {
+			Column(modifier = Modifier.padding(20.dp)) {
+				Text(
+					text = stringResource(R.string.xiaomi_webview_title),
+					style = MaterialTheme.typography.titleLarge,
+					color = MaterialTheme.colorScheme.onSurface
+				)
+				Spacer(Modifier.height(6.dp))
+				Text(
+					text = stringResource(R.string.xiaomi_webview_hint),
+					style = MaterialTheme.typography.bodyMedium,
+					color = MaterialTheme.colorScheme.onSurfaceVariant
+				)
+				Spacer(Modifier.height(14.dp))
+				AndroidView(
+					modifier = Modifier
+						.fillMaxWidth()
+						.height(480.dp),
 					factory = { ctx ->
 						session.createWebView(ctx)
 					},

@@ -238,6 +238,9 @@
     <string name="source_tencent">Tencent App Store</string>
     <string name="source_vivo" translatable="false">vivo App Store (CN)</string>
     <string name="source_lenovo">Lenovo App Store</string>
+    <string name="source_xiaomi">Xiaomi App Store</string>
+    <string name="xiaomi_webview_title">Xiaomi App Store</string>
+    <string name="xiaomi_webview_hint">Tap Download on Xiaomi\'s own page below – the download will then continue in the app.</string>
     <string name="install_error_abi">This build has no code for your device processor. Try another source.</string>
     <string name="install_error_missing_split">The app is split into parts and this is only one of them. Try another source.</string>
     <string name="install_error_verification">Blocked by Play Protect during the check.</string>

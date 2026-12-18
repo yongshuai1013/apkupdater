@@ -23,6 +23,7 @@ import com.apkupdater.prefs.Prefs
 import com.apkupdater.repository.SearchRepository
 import com.apkupdater.service.RuStoreService
 import com.apkupdater.util.ApkMirrorDownload
+import com.apkupdater.util.XiaomiWebViewResolver
 import com.apkupdater.util.BackgroundInstaller
 import com.apkupdater.util.Badger
 import com.apkupdater.util.Downloader
@@ -62,8 +63,9 @@ class SearchViewModel(
     background: BackgroundInstaller,
     notification: UpdatesNotification,
     apkMirror: ApkMirrorDownload,
+    xiaomiWebView: XiaomiWebViewResolver,
     private val watchList: WatchList
-) : InstallViewModel(downloader, installer, prefs, snackBar, stringer, installLog, ruStoreService, context, background, notification, apkMirror) {
+) : InstallViewModel(downloader, installer, prefs, snackBar, stringer, installLog, ruStoreService, context, background, notification, apkMirror, xiaomiWebView) {
 
     private val mutex = Mutex()
     private val installMutex = Mutex()

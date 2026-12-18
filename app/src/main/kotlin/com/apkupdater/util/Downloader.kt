@@ -171,15 +171,17 @@ class Downloader(
     fun downloadFile(
         url: String,
         id: Int? = null,
+        headers: Map<String, String> = emptyMap(),
         onProgress: ((bytesDownloaded: Long, totalBytes: Long) -> Unit)? = null
     ): File {
-        val file = downloadRaw(url, id, onProgress)
+        val file = downloadRaw(url, id, headers, onProgress)
         return if (isRuStoreZip(url)) unwrapRuStoreApk(file) else file
     }
 
     private fun downloadRaw(
         url: String,
         id: Int?,
+        headers: Map<String, String> = emptyMap(),
         onProgress: ((bytesDownloaded: Long, totalBytes: Long) -> Unit)?
     ): File {
         // A URL OkHttp cannot even parse will not parse on the next attempt either. This is not
@@ -223,7 +225,7 @@ class Downloader(
                 // every host, and giving up would be worse than waiting.
                 val watchdog = host < candidates.lastIndex
                 try {
-                    if (downloadAttempt(current, id, partial, onProgress, watchdog)) {
+                    if (downloadAttempt(current, id, partial, onProgress, watchdog, headers)) {
                         logCompletion(current, partial.length() - startBytes, startedAt)
                         return finishPartial(partial)
                     }
@@ -294,11 +296,15 @@ class Downloader(
         id: Int?,
         file: File,
         onProgress: ((Long, Long) -> Unit)?,
-        watchdog: Boolean = false
+        watchdog: Boolean = false,
+        headers: Map<String, String> = emptyMap()
     ): Boolean {
         val have = if (file.exists()) file.length() else 0L
         val request = Request.Builder().url(url)
-            .apply { if (have > 0) header("Range", "bytes=$have-") }
+            .apply {
+                headers.forEach { (name, value) -> header(name, value) }
+                if (have > 0) header("Range", "bytes=$have-")
+            }
             .build()
         val call = clientFor(url).newCall(request)
         registerCall(id, call)

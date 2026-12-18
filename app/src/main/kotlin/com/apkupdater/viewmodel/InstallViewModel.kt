@@ -23,6 +23,7 @@ import com.apkupdater.data.ui.RuStoreSource
 import com.apkupdater.prefs.Prefs
 import com.apkupdater.service.RuStoreService
 import com.apkupdater.util.ApkMirrorDownload
+import com.apkupdater.util.XiaomiWebViewResolver
 import com.apkupdater.util.AppJournal
 import com.apkupdater.util.RuStoreSession
 import com.apkupdater.util.AppVisibility
@@ -62,7 +63,8 @@ abstract class InstallViewModel(
     protected val context: Context,
     protected val background: BackgroundInstaller,
     protected val notification: UpdatesNotification,
-    private val apkMirror: ApkMirrorDownload
+    private val apkMirror: ApkMirrorDownload,
+    private val xiaomiWebView: XiaomiWebViewResolver
 ): ViewModel() {
 
     /**
@@ -280,6 +282,16 @@ abstract class InstallViewModel(
         // Walked at install time, never at check time: the file link APKMirror hands out is
         // signed and short-lived. Unlike RuStore below, a failure THROWS — falling back to the
         // page link would download a web page and try to install it.
+        // Xiaomi has no direct file link: its own detail page opens in a WebView, the
+        // person taps Download there, and Xiaomi's verification mints the token on its
+        // own page. What comes back is an ordinary file link plus the WebView's cookies.
+        val webPage = update.link as? Link.WebPage
+        if (webPage != null) {
+            val resolved = xiaomiWebView.resolve(webPage.pageUrl) {
+                downloader.isCancelled(update.id)
+            }
+            return Link.Url(resolved.url, webPage.size, resolved.headers)
+        }
         if (isApkMirrorDirect(update)) {
             val page = update.link as Link.Url
             // Asked before each request: a chain queued behind others is dropped the moment its
@@ -449,7 +461,7 @@ abstract class InstallViewModel(
             is Link.Url -> {
                 // Pass the id: without it the call isn't registered anywhere and Cancel can't
                 // reach it — which now matters much more, since a failing download retries.
-                val file = downloader.downloadFile(link.link, id)
+                val file = downloader.downloadFile(link.link, id, link.headers)
                 downloader.beginInstall(id)
                 if (rejectWrongPackage(file, packageName, id)) return@runCatching
                 val error = installer.rootInstall(file, fake)
@@ -479,7 +491,7 @@ abstract class InstallViewModel(
         // Shizuku methods return null on success, or error message on failure
         val error: String? = when (link) {
             is Link.Url -> {
-                val file = downloader.downloadFile(link.link, id) { progress, total ->
+                val file = downloader.downloadFile(link.link, id, link.headers) { progress, total ->
                     installLog.emitProgress(AppInstallProgress(id, progress, total))
                 }
                 downloader.beginInstall(id)
@@ -544,6 +556,8 @@ abstract class InstallViewModel(
     protected suspend fun downloadAndInstall(id: Int, packageName: String, link: Link, name: String = "") = runCatching {
         when (link) {
             Link.Empty -> { Log.e("InstallViewModel", "downloadAndInstall: Unsupported.")}
+            // Resolved to a Url by resolveLink before any install path runs.
+            is Link.WebPage -> { Log.e("InstallViewModel", "downloadAndInstall: unresolved WebPage.") }
             is Link.Play -> {
                 val pairs = downloadPlayFiles(id, link)
                 if (pairs.isEmpty()) {
@@ -567,7 +581,7 @@ abstract class InstallViewModel(
                 // Download to a temp file so we can verify the APK's package before
                 // installing — a streamed install can't be checked and would let a
                 // wrong-channel APK (e.g. Brave Nightly over Beta) install alongside.
-                val file = downloader.downloadFile(link.link, id) { downloaded, total ->
+                val file = downloader.downloadFile(link.link, id, link.headers) { downloaded, total ->
                     installLog.emitProgress(AppInstallProgress(id, downloaded, total))
                 }
                 // Before verifyPackage, which parses the whole APK and takes a noticeable
@@ -856,6 +870,7 @@ abstract class InstallViewModel(
                         is Link.Url -> link.link
                         is Link.Xapk -> link.link
                     }
+                    val headers = (link as? Link.Url)?.headers ?: emptyMap()
                     val isXapk = link is Link.Xapk || url.contains(".xapk", true)
                     // An APKMirror bundle keeps APKMirror's own extension, so the saved file
                     // says what it is and opens in their installer as well as in SAI.
@@ -866,7 +881,7 @@ abstract class InstallViewModel(
                     }
                     val fileName = "$safeName-${update.version}-$sourceTag.$ext"
 
-                    val tempFile = downloader.downloadFile(url, update.id) { bytesDownloaded, totalBytes ->
+                    val tempFile = downloader.downloadFile(url, update.id, headers) { bytesDownloaded, totalBytes ->
                         installLog.emitProgress(AppInstallProgress(update.id, bytesDownloaded, totalBytes))
                     }
 
@@ -905,7 +920,7 @@ abstract class InstallViewModel(
             // since 129. Filtering on the exception text hid every real network failure — a
             // Wi-Fi drop that outlived the retries ended in silence — while a cancel whose
             // exception happened not to say "canceled" showed "Download failed".
-            if (!downloader.isCancelled(update.id) && it !is ApkMirrorDownload.Stopped) {
+            if (!downloader.isCancelled(update.id) && it !is ApkMirrorDownload.Stopped && it !is XiaomiWebViewResolver.Stopped) {
                 // A Play refusal is an exception now, and it reaches this path too: say what
                 // Play said rather than a generic "download failed".
                 snackBar.snackBar(viewModelScope, TextSnack(

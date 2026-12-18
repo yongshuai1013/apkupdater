@@ -21,6 +21,7 @@ import com.apkupdater.repository.PlayRepository
 import com.apkupdater.repository.UpdatesRepository
 import com.apkupdater.service.RuStoreService
 import com.apkupdater.util.AppVisibility
+import com.apkupdater.util.XiaomiWebViewResolver
 import com.apkupdater.util.ApkMirrorDownload
 import com.apkupdater.util.BackgroundInstaller
 import com.apkupdater.util.Badger
@@ -68,8 +69,9 @@ class UpdatesViewModel(
 	private val playRepository: PlayRepository,
 	private val ruStoreSession: RuStoreSession,
 	apkMirror: ApkMirrorDownload,
+	xiaomiWebView: XiaomiWebViewResolver,
 	private val watchList: WatchList
-) : InstallViewModel(downloader, installer, prefs, snackBar, stringer, installLog, ruStoreService, context, background, notification, apkMirror) {
+) : InstallViewModel(downloader, installer, prefs, snackBar, stringer, installLog, ruStoreService, context, background, notification, apkMirror, xiaomiWebView) {
 
 	private val mutex = Mutex()
 	private val installMutex = Mutex()
@@ -506,7 +508,7 @@ class UpdatesViewModel(
 				return@launch
 			}
 			// Download in parallel (no mutex) — rootInstall() deletes the file itself
-			val file = runCatching { downloader.downloadFile(link.link, update.id) }.getOrElse {
+			val file = runCatching { downloader.downloadFile(link.link, update.id, link.headers) }.getOrElse {
 				Log.e("UpdatesViewModel", "Error downloading ${update.packageName} for root install.", it)
 				snackInstallFailure(update.name, it, update.id, update.packageName)
 				cancelInstall(update.id)
@@ -570,7 +572,7 @@ class UpdatesViewModel(
 		val files = runCatching {
 			when (link) {
 				is com.apkupdater.data.ui.Link.Url -> {
-					val file = downloader.downloadFile(link.link, update.id) { progress, total ->
+					val file = downloader.downloadFile(link.link, update.id, link.headers) { progress, total ->
 						installLog.emitProgress(AppInstallProgress(update.id, progress, total))
 					}
 					listOf(file)
@@ -709,10 +711,12 @@ class UpdatesViewModel(
 
 	/** Shared with the screen, which shows "Update all" only when there is something for it. */
 	fun isBatchInstallable(update: AppUpdate) =
-		update.source != com.apkupdater.data.ui.ApkMirrorSource ||
+		// Xiaomi cards need a tap on Xiaomi's own page each; a batch must not queue dialogs.
+		update.link !is com.apkupdater.data.ui.Link.WebPage &&
+		(update.source != com.apkupdater.data.ui.ApkMirrorSource ||
 			// Not an app APKMirror just refused: Update on it opens the browser, and "Update all"
 			// opening a browser tab in the middle of a batch is what this filter exists to prevent.
-			(isApkMirrorDirect(update) && !isApkMirrorPaused(update))
+			(isApkMirrorDirect(update) && !isApkMirrorPaused(update)))
 
 	override fun startDownloadProgress(id: Int) {
 		state.update { it.withUpdates(it.mutableUpdates().setIsInstalling(id, true)) }

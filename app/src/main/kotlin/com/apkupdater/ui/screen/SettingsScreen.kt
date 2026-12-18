@@ -468,6 +468,14 @@ fun SourcesSettings(viewModel: SettingsViewModel) = LazyColumn(contentPadding = 
 					R.drawable.ic_lenovo
 				)
 			}
+			row("xiaomi") {
+				SwitchSetting(
+					{ viewModel.getUseXiaomi() },
+					{ viewModel.setUseXiaomi(it) },
+					stringResource(R.string.source_xiaomi),
+					R.drawable.ic_xiaomi
+				)
+			}
 		}
 	}
 }

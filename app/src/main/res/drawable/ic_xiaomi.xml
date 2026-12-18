@@ -1,0 +1,7 @@
+<!-- Own drawing, not Xiaomi's logo: a rounded tile with an "M" cut out, like ic_lenovo. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd"
+        android:pathData="M7.5,2 H16.5 A5.5,5.5 0 0 1 22,7.5 V16.5 A5.5,5.5 0 0 1 16.5,22 H7.5 A5.5,5.5 0 0 1 2,16.5 V7.5 A5.5,5.5 0 0 1 7.5,2 Z M5.5,18.5 V5.5 H8.8 L12,11 L15.2,5.5 H18.5 V18.5 H15.5 V10.2 L12,15.8 L8.5,10.2 V18.5 Z" />
+</vector>

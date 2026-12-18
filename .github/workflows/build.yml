@@ -14,9 +14,23 @@ jobs:
         distribution: 'zulu'
         java-version: '17'
 
-    # No keystore secrets in this fork: the build falls back to debug signing
-    # (see app/build.gradle.kts), and BUILD_TAG gives the APK its own package
-    # name so it installs beside the upstream app instead of over it.
+    # This fork's own long-term key (Actions secrets), so builds upgrade
+    # each other. BUILD_TAG gives the APK its own package name so it
+    # installs beside the upstream app instead of over it.
+    - name: Decode Keystore
+      env:
+        KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+        KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+      run: |
+        echo "$KEYSTORE_B64" | base64 --decode > ./release.p12
+        cat > keystore.properties <<EOF
+        storeFile=../release.p12
+        storeType=PKCS12
+        storePassword=$KEYSTORE_PASSWORD
+        keyAlias=apkupdater-cn
+        keyPassword=$KEYSTORE_PASSWORD
+        EOF
+
     - name: Build with Gradle
       env:
         BUILD_TAG: ".cn"

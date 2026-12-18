@@ -239,6 +239,10 @@
     <string name="source_vivo" translatable="false">vivo App Store (CN)</string>
     <string name="source_lenovo">Lenovo App Store</string>
     <string name="source_xiaomi">Xiaomi App Store</string>
+    <string name="source_oppo">OPPO App Store (official app)</string>
+    <string name="oppo_card_version">In OPPO store</string>
+    <string name="oppo_card_note">OPPO only serves its own store app, so there is no version to check here. Install opens this app\'s page in the official OPPO App Store – check the version and tap Install there.</string>
+    <string name="oppo_not_installed">The OPPO App Store app is not installed, so this cannot be opened there.</string>
     <string name="xiaomi_webview_title">Xiaomi App Store</string>
     <string name="xiaomi_webview_hint">Tap Download on Xiaomi\'s own page below – the download will then continue in the app.</string>
     <string name="install_error_abi">This build has no code for your device processor. Try another source.</string>

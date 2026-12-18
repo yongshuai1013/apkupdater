@@ -1,6 +1,8 @@
 package com.apkupdater.viewmodel
 
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.os.SystemClock
 import android.util.Log
@@ -117,6 +119,14 @@ abstract class InstallViewModel(
         // only be refused again, and in the browser the person can pass the check themselves.
         if (update.source == ApkMirrorSource && (!isApkMirrorDirect(update) || isApkMirrorPaused(update))) {
             uriHandler.openUri((update.link as Link.Url).link)
+            return
+        }
+        // OPPO only serves its own store app: no file to download here, whatever install
+        // method is set. Open that app at this package's page and let the person tap
+        // Install there; if neither store package is installed, say so.
+        val storeApp = link as? Link.StoreApp
+        if (storeApp != null) {
+            openStoreApp(update, storeApp)
             return
         }
         if (isAlreadyUpToDate(update)) {
@@ -246,6 +256,29 @@ abstract class InstallViewModel(
     }.getOrElse { 0L }
 
     /** Returns true if the installed versionCode is already >= what we're about to install. */
+    /**
+     * Delegation install (OPPO): market://details pinned to each store package in turn.
+     * The first one that resolves is opened; none resolving means the official store app
+     * is not on this device, which is reported rather than opening some other store.
+     */
+    private fun openStoreApp(update: AppUpdate, link: Link.StoreApp) {
+        val uri = Uri.parse("market://details?id=${link.targetPackage}")
+        for (storePackage in link.storePackages) {
+            val intent = Intent(Intent.ACTION_VIEW, uri)
+                .setPackage(storePackage)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            if (intent.resolveActivity(context.packageManager) != null &&
+                runCatching { context.startActivity(intent) }.isSuccess
+            ) {
+                AppJournal.add("Install", "${update.name} (${update.packageName}) opened in $storePackage")
+                return
+            }
+        }
+        snackBar.snackBar(viewModelScope, TextSnack(
+            stringer.get(R.string.oppo_not_installed), type = SnackType.ERROR
+        ))
+    }
+
     private fun isAlreadyUpToDate(update: AppUpdate): Boolean {
         if (update.versionCode <= 0L) return false
         val installed = runCatching {
@@ -558,6 +591,8 @@ abstract class InstallViewModel(
             Link.Empty -> { Log.e("InstallViewModel", "downloadAndInstall: Unsupported.")}
             // Resolved to a Url by resolveLink before any install path runs.
             is Link.WebPage -> { Log.e("InstallViewModel", "downloadAndInstall: unresolved WebPage.") }
+            // Handled in install() by opening the store app; never a download.
+            is Link.StoreApp -> { Log.e("InstallViewModel", "downloadAndInstall: StoreApp is not downloadable.") }
             is Link.Play -> {
                 val pairs = downloadPlayFiles(id, link)
                 if (pairs.isEmpty()) {

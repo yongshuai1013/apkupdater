@@ -713,6 +713,7 @@ class UpdatesViewModel(
 	fun isBatchInstallable(update: AppUpdate) =
 		// Xiaomi cards need a tap on Xiaomi's own page each; a batch must not queue dialogs.
 		update.link !is com.apkupdater.data.ui.Link.WebPage &&
+		update.link !is com.apkupdater.data.ui.Link.StoreApp &&
 		(update.source != com.apkupdater.data.ui.ApkMirrorSource ||
 			// Not an app APKMirror just refused: Update on it opens the browser, and "Update all"
 			// opening a browser tab in the middle of a batch is what this filter exists to prevent.

@@ -27,6 +27,14 @@ sealed class Link {
      */
     data class WebPage(val pageUrl: String, val size: Long = 0L): Link()
 
+    /**
+     * No file link and no version check either: the store only serves its own app, so
+     * installing means opening that app at [targetPackage]'s page and letting the person
+     * tap Install there (OPPO). [storePackages] are tried in order; none installed is
+     * reported, never silently dropped.
+     */
+    data class StoreApp(val storePackages: List<String>, val targetPackage: String): Link()
+
     /** Returns file size in bytes if known, 0 otherwise. */
     val fileSize: Long get() = when (this) {
         is Url -> size

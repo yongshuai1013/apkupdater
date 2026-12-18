@@ -15,6 +15,7 @@ import com.apkupdater.data.ui.RuStoreSource
 import com.apkupdater.data.ui.TencentSource
 import com.apkupdater.data.ui.LenovoSource
 import com.apkupdater.data.ui.XiaomiSource
+import com.apkupdater.data.ui.OppoSource
 import com.apkupdater.data.ui.VivoSource
 import com.apkupdater.data.ui.Source
 import com.apkupdater.prefs.Prefs
@@ -48,6 +49,7 @@ class UpdatesRepository(
     private val vivoRepository: VivoRepository,
     private val lenovoRepository: LenovoRepository,
     private val xiaomiRepository: XiaomiRepository,
+    private val oppoRepository: OppoRepository,
     private val prefs: Prefs,
     private val watchList: WatchList
 ) {
@@ -56,7 +58,7 @@ class UpdatesRepository(
     private val allSources = listOf(
         ApkMirrorSource, GitHubSource, FdroidSource, IzzySource, AptoideSource,
         ApkPureSource, GitLabSource, PlaySource, RuStoreSource, AppGallerySource,
-        TencentSource, VivoSource, LenovoSource, XiaomiSource
+        TencentSource, VivoSource, LenovoSource, XiaomiSource, OppoSource
     )
 
     private fun isEnabled(source: Source) = when (source) {
@@ -74,6 +76,7 @@ class UpdatesRepository(
         VivoSource -> prefs.useVivo.get()
         LenovoSource -> prefs.useLenovo.get()
         XiaomiSource -> prefs.useXiaomi.get()
+        OppoSource -> prefs.useOppo.get()
         else -> false
     }
 
@@ -123,6 +126,7 @@ class UpdatesRepository(
                 if (include(VivoSource)) { sourceNames.add("vivo"); sourceObjs.add(VivoSource); sourceFlows.add(vivoRepository.updates(filtered)) }
                 if (include(LenovoSource)) { sourceNames.add("Lenovo"); sourceObjs.add(LenovoSource); sourceFlows.add(lenovoRepository.updates(filtered)) }
                 if (include(XiaomiSource)) { sourceNames.add("Xiaomi"); sourceObjs.add(XiaomiSource); sourceFlows.add(xiaomiRepository.updates(filtered)) }
+                if (include(OppoSource)) { sourceNames.add("OPPO"); sourceObjs.add(OppoSource); sourceFlows.add(oppoRepository.updates(filtered)) }
 
                 val totalSources = sourceFlows.size
                 if (totalSources > 0) {

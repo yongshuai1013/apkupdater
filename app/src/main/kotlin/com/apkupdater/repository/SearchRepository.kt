@@ -17,6 +17,7 @@ import com.apkupdater.data.ui.RuStoreSource
 import com.apkupdater.data.ui.TencentSource
 import com.apkupdater.data.ui.LenovoSource
 import com.apkupdater.data.ui.XiaomiSource
+import com.apkupdater.data.ui.OppoSource
 import com.apkupdater.data.ui.VivoSource
 import com.apkupdater.prefs.Prefs
 import com.apkupdater.util.combine
@@ -40,6 +41,7 @@ class SearchRepository(
     private val vivoRepository: VivoRepository,
     private val lenovoRepository: LenovoRepository,
     private val xiaomiRepository: XiaomiRepository,
+    private val oppoRepository: OppoRepository,
     private val prefs: Prefs
 ) {
 
@@ -82,6 +84,7 @@ class SearchRepository(
             if (all || prefs.useVivo.get()) sources.add(VivoSource.name to vivoRepository.search(text))
             if (all || prefs.useLenovo.get()) sources.add(LenovoSource.name to lenovoRepository.search(text))
             if (all || prefs.useXiaomi.get()) sources.add(XiaomiSource.name to xiaomiRepository.search(text))
+            if (all || prefs.useOppo.get()) sources.add(OppoSource.name to oppoRepository.search(text))
         }
 
         if (sources.isNotEmpty()) {

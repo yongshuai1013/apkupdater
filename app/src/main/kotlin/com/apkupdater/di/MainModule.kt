@@ -20,6 +20,7 @@ import com.apkupdater.repository.SearchRepository
 import com.apkupdater.repository.TencentRepository
 import com.apkupdater.repository.LenovoRepository
 import com.apkupdater.repository.XiaomiRepository
+import com.apkupdater.repository.OppoRepository
 import com.apkupdater.repository.VivoRepository
 import com.apkupdater.repository.UpdatesRepository
 import com.apkupdater.service.ApkMirrorService
@@ -344,6 +345,8 @@ val mainModule = module {
 
 	single { XiaomiRepository(get(), get()) }
 
+	single { OppoRepository(androidContext()) }
+
 	single { XiaomiWebViewResolver() }
 
 	single(named("main")) { FdroidRepository(get(), "https://f-droid.org/repo/", FdroidSource, get()) }
@@ -352,9 +355,9 @@ val mainModule = module {
 
 	single { WatchList(androidContext(), get()) }
 
-	single { UpdatesRepository(get(), get(), get(), get(named("main")), get(named("izzy")), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+	single { UpdatesRepository(get(), get(), get(), get(named("main")), get(named("izzy")), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
 
-	single { SearchRepository(get(), get(named("main")), get(named("izzy")), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+	single { SearchRepository(get(), get(named("main")), get(named("izzy")), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
 
 	single { KryptoBuilder.nocrypt(get(), androidContext().getString(R.string.app_name)) }
 

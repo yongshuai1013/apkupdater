@@ -1,0 +1,7 @@
+<!-- Own drawing, not Samsung's logo: a rounded tile with an "S" cut out, like ic_lenovo. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd"
+        android:pathData="M7.5,2 H16.5 A5.5,5.5 0 0 1 22,7.5 V16.5 A5.5,5.5 0 0 1 16.5,22 H7.5 A5.5,5.5 0 0 1 2,16.5 V7.5 A5.5,5.5 0 0 1 7.5,2 Z M16.8,8.2 C16.2,6.4 14.5,5.3 12.2,5.3 C9.6,5.3 7.7,6.8 7.7,9.1 C7.7,11.2 9.3,12.3 11.9,12.9 C14,13.4 14.9,14 14.9,15.1 C14.9,16.3 13.7,17.1 12,17.1 C10.2,17.1 8.8,16.2 8.2,14.6 L5.2,15.6 C6,18.3 8.4,19.9 12,19.9 C15.1,19.9 17.9,18.2 17.9,15.2 C17.9,12.9 16,11.7 13.2,11.1 C11.3,10.7 10.5,10.1 10.5,9.2 C10.5,8.2 11.4,7.6 12.4,7.6 C13.7,7.6 14.6,8.3 15.1,9.5 Z" />
+</vector>

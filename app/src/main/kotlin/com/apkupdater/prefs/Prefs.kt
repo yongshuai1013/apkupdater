@@ -93,6 +93,7 @@ class Prefs(
 	val useLenovo = boolean("useLenovo", defValue = false, backed = true)
 	val useXiaomi = boolean("useXiaomi", defValue = false, backed = true)
 	val useOppo = boolean("useOppo", defValue = false, backed = true)
+	val useSamsung = boolean("useSamsung", defValue = false, backed = true)
 	// Off by default since build 156. A launch used to start a full check of every source even
 	// when the app was opened for Search or the Apps tab — spending the GitHub hourly quota and
 	// Play's patience on nothing. The Updates tab now opens on a big Check button instead, and

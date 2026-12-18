@@ -16,6 +16,7 @@ import com.apkupdater.data.ui.TencentSource
 import com.apkupdater.data.ui.LenovoSource
 import com.apkupdater.data.ui.XiaomiSource
 import com.apkupdater.data.ui.OppoSource
+import com.apkupdater.data.ui.SamsungSource
 import com.apkupdater.data.ui.VivoSource
 import com.apkupdater.data.ui.Source
 import com.apkupdater.prefs.Prefs
@@ -50,6 +51,7 @@ class UpdatesRepository(
     private val lenovoRepository: LenovoRepository,
     private val xiaomiRepository: XiaomiRepository,
     private val oppoRepository: OppoRepository,
+    private val samsungRepository: SamsungRepository,
     private val prefs: Prefs,
     private val watchList: WatchList
 ) {
@@ -58,7 +60,7 @@ class UpdatesRepository(
     private val allSources = listOf(
         ApkMirrorSource, GitHubSource, FdroidSource, IzzySource, AptoideSource,
         ApkPureSource, GitLabSource, PlaySource, RuStoreSource, AppGallerySource,
-        TencentSource, VivoSource, LenovoSource, XiaomiSource, OppoSource
+        TencentSource, VivoSource, LenovoSource, XiaomiSource, OppoSource, SamsungSource
     )
 
     private fun isEnabled(source: Source) = when (source) {
@@ -77,6 +79,7 @@ class UpdatesRepository(
         LenovoSource -> prefs.useLenovo.get()
         XiaomiSource -> prefs.useXiaomi.get()
         OppoSource -> prefs.useOppo.get()
+        SamsungSource -> prefs.useSamsung.get()
         else -> false
     }
 
@@ -127,6 +130,7 @@ class UpdatesRepository(
                 if (include(LenovoSource)) { sourceNames.add("Lenovo"); sourceObjs.add(LenovoSource); sourceFlows.add(lenovoRepository.updates(filtered)) }
                 if (include(XiaomiSource)) { sourceNames.add("Xiaomi"); sourceObjs.add(XiaomiSource); sourceFlows.add(xiaomiRepository.updates(filtered)) }
                 if (include(OppoSource)) { sourceNames.add("OPPO"); sourceObjs.add(OppoSource); sourceFlows.add(oppoRepository.updates(filtered)) }
+                if (include(SamsungSource)) { sourceNames.add("Samsung"); sourceObjs.add(SamsungSource); sourceFlows.add(samsungRepository.updates(filtered)) }
 
                 val totalSources = sourceFlows.size
                 if (totalSources > 0) {

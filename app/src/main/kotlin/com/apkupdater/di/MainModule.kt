@@ -21,6 +21,7 @@ import com.apkupdater.repository.TencentRepository
 import com.apkupdater.repository.LenovoRepository
 import com.apkupdater.repository.XiaomiRepository
 import com.apkupdater.repository.OppoRepository
+import com.apkupdater.repository.SamsungRepository
 import com.apkupdater.repository.VivoRepository
 import com.apkupdater.repository.UpdatesRepository
 import com.apkupdater.service.ApkMirrorService
@@ -346,6 +347,8 @@ val mainModule = module {
 	single { XiaomiRepository(get(), get()) }
 
 	single { OppoRepository(androidContext()) }
+
+	single { SamsungRepository(get(), get()) }
 
 	single { XiaomiWebViewResolver() }
 

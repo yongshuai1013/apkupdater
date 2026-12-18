@@ -18,7 +18,7 @@ android {
         applicationId = "com.apkupdater" + System.getenv("BUILD_TAG").orEmpty()
         minSdk = 23
         targetSdk = 35
-        versionCode = 209
+        versionCode = 210
         versionName = if (buildNumber.isEmpty()) "3.15.7" else "0.0.$buildNumber"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
